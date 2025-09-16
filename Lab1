@@ -1,0 +1,110 @@
+package com.myapp;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.Scanner;
+
+/**
+ * Лабораторна робота №1, варіант 13.
+ * Програма створює зубчастий масив із заштрихованих вертикальних смуг квадратної матриці.
+ * Автор: Lashta
+ * Група: KI-305
+ * @version 1.0
+ */
+public class Lab1_Lashta_KI_305 {
+
+    public static void main(String[] args) {
+        // 1. Вивід ПІБ і групи
+        printInfo();
+
+        // 2. Запуск генерації фігури
+        generateFigure();
+    }
+
+    /**
+     * Метод виводить інформацію про автора
+     */
+    public static void printInfo() {
+        String message = "Lashta, KI-305";
+        System.out.println(message);
+    }
+
+    /**
+     * Метод генерує зубчастий масив та малює фігуру
+     */
+    public static void generateFigure() {
+        Scanner scanner = new Scanner(System.in);
+
+        try {
+            // Введення розміру матриці
+            System.out.print("Введіть розмір квадратної матриці: ");
+            int n = scanner.nextInt();
+            scanner.nextLine(); // очищення буфера
+
+            // Введення символу-заповнювача
+            System.out.print("Введіть символ-заповнювач: ");
+            String input = scanner.nextLine();
+
+            if (input.length() != 1) {
+                System.out.println("Помилка! Потрібно ввести рівно один символ.");
+                return;
+            }
+
+            char fill = input.charAt(0);
+
+            // Формування зубчастого масиву (лише заштриховані стовпчики – парні індекси: 0,2,4,...)
+            char[][] jaggedArray = new char[(n + 1) / 2][];
+            int count = 0;
+
+            for (int j = 0; j < n; j++) {
+                if (j % 2 == 0) { // заштриховані стовпчики
+                    jaggedArray[count] = new char[n];
+                    for (int i = 0; i < n; i++) {
+                        jaggedArray[count][i] = fill;
+                    }
+                    count++;
+                }
+            }
+
+            // Вивід у консоль у вигляді матриці (малюємо фігуру!)
+            System.out.println("\nФігура (заштриховані області):");
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (j % 2 == 0) {
+                        System.out.print(fill + " ");
+                    } else {
+                        System.out.print("  "); // пропуск для незаштрихованих
+                    }
+                }
+                System.out.println();
+            }
+
+            // Вивід у консоль зубчастого масиву (збережені стовпчики)
+            System.out.println("\nЗубчастий масив:");
+            for (char[] row : jaggedArray) {
+                for (char c : row) {
+                    System.out.print(c + " ");
+                }
+                System.out.println();
+            }
+
+            // Запис у файл
+            try (FileWriter writer = new FileWriter("output.txt")) {
+                for (char[] row : jaggedArray) {
+                    for (char c : row) {
+                        writer.write(c + " ");
+                    }
+                    writer.write("\n");
+                }
+            }
+            System.out.println("\nРезультат збережено у файл output.txt");
+
+        } catch (IOException e) {
+            System.out.println("Помилка роботи з файлом: " + e.getMessage());
+        } catch (Exception e) {
+            System.out.println("Помилка введення: " + e.getMessage());
+        } finally {
+            scanner.close();
+        }
+    }
+}
